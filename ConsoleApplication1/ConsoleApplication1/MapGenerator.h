@@ -19,7 +19,9 @@ public:
 	void AssignNodeTypes();
 	void GenerateConnections();
 	bool ValidateMap();
+
 	void PrintMap();
+	void PrintAdjacencyList();	
 
 
 };

@@ -369,6 +369,7 @@ void MapGenerator::GenerateMap()
 	else
 		cout << "Map is invalid!" << endl;
 	PrintMap();
+	PrintAdjacencyList();
 }
 
 
@@ -475,4 +476,41 @@ bool MapGenerator::ValidateMap()
 	}
 
 	return true;
+}
+
+void MapGenerator::PrintAdjacencyList()
+{
+	cout << "\n========== ADJACENCY LIST ==========\n";
+
+	for (int i = 0; i < map.size(); i++)
+	{
+		for (int j = 0; j < map[i].size(); j++)
+		{
+			Node& currentNode = map[i][j];
+
+			cout << currentNode.getId() << " -> ";
+
+			const vector<int>& connections =
+				currentNode.getConnections();
+
+			if (connections.empty())
+			{
+				cout << "None";
+			}
+			else
+			{
+				for (int k = 0; k < connections.size(); k++)
+				{
+					cout << connections[k];
+
+					if (k < connections.size() - 1)
+						cout << ", ";
+				}
+			}
+
+			cout << endl;
+		}
+	}
+
+	cout << "===================================\n";
 }
