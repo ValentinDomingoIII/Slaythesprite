@@ -22,6 +22,7 @@ public:
 
 	void PrintMap();
 	void PrintAdjacencyList();	
+	void PrintAdjacencyMatrix();
 
 
 };

@@ -641,3 +641,27 @@ void MapGenerator::PrintAdjacencyList()
 
     cout << "===================================\n";
 }
+
+void MapGenerator::PrintAdjacencyMatrix(){
+    cout << "\n========== ADJACENCY MATRIX =========="<<endl;
+
+    int totalNodes = nextNodeId - 1;
+    vector <vector<int>> matrix(totalNodes+1, vector<int>(totalNodes +1, 0));
+    
+    for(int i = 0; i < map.size(); i++){
+        for(int j = 0; j < map[i].size(); j++){
+            Node& currentNode = map[i][j];
+            const vector<int>& connections = currentNode.getConnections();
+            for(int k = 0; k < connections.size(); k++){
+                matrix[currentNode.getId()][connections[k]] = 1;
+            }
+            }
+        }
+
+    for(int i = 1; i < matrix.size(); i++){
+        for(int j = 1; j < matrix[i].size(); j++){
+            cout<< matrix[i][j]<<" ";
+        }
+        cout<<endl;
+    }
+}
