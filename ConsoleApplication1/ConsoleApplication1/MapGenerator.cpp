@@ -19,7 +19,7 @@ MapGenerator::MapGenerator(int row, int col)
     nextNodeId = 1;
 }
 
-//NON RANDOMIZED NODE COUNT GENERATION
+//NON RANDOMIZED NODE COUNT GENERATION  
 // Generates the number of nodes that will exist in each row.
 // Currently uses fixed node counts instead of random values.
 //void MapGenerator::GenerateNodeCounts()
@@ -446,23 +446,32 @@ void MapGenerator::PrintMap()
 // 6. Print the map and adjacency list.
 void MapGenerator::GenerateMap()
 {
-    GenerateNodeCounts();
-    GenerateNodes();
-    GenerateConnections();
-    AssignNodeTypes();
+    bool isValid = false;
+    int failCount = 0;
 
-    // Check whether the generated map satisfies the current validation rules.
-    bool isValid = ValidateMap();
+    while (!isValid)
+    {
+        GenerateNodeCounts();
+        GenerateNodes();
+        GenerateConnections();
+        AssignNodeTypes();
 
-    if (isValid)
-        cout << "Map is valid!" << endl;
-    else
-        cout << "Map is invalid!" << endl;
+        isValid = ValidateMap();
 
-    PrintMap();
-    PrintAdjacencyList();
+        if (isValid)
+        {
+            cout << "Map is valid!" << endl;
+            PrintMap();
+            PrintAdjacencyList();
+        }
+        else
+        {
+            cout << "Map is invalid! Regenerating..." << endl;
+			failCount++;
+			cout << "Failed attempts: " << failCount << endl;
+        }
+    }
 }
-
 
 // Validates the generated map against the current map rules.
 //
