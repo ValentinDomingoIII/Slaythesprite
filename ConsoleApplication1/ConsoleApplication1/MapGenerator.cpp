@@ -19,17 +19,42 @@ MapGenerator::MapGenerator(int row, int col)
     nextNodeId = 1;
 }
 
-
+//NON RANDOMIZED NODE COUNT GENERATION
 // Generates the number of nodes that will exist in each row.
 // Currently uses fixed node counts instead of random values.
+//void MapGenerator::GenerateNodeCounts()
+//{
+//    nodeCounts = {
+//        3, 3, 4, 4, 4, 4,
+//        4, 4, 4, 4, 3, 3
+//    };
+//}
+
+
+
+// RANDOMIZED VERSION OF GenerateNodes() 
 void MapGenerator::GenerateNodeCounts()
 {
-    nodeCounts = {
-        3, 3, 4, 4, 4, 4,
-        4, 4, 4, 4, 3, 3
-    };
+	nodeCounts.clear();
+	std::random_device rd;
+	std::mt19937 gen(rd());
+	std::uniform_int_distribution<> distrib(3, 5); 
+	nodeCounts.push_back( distrib(gen));
+
+	random_device rd2;
+	mt19937 gen2(rd2());
+	uniform_int_distribution<> distrib2(1, 8);
+
+	for (int i = 1; i < rows - 1; i++)
+	{
+		nodeCounts.push_back(distrib2(gen2));
+	}
+	nodeCounts.push_back(distrib(gen));
+	
 }
 
+
+//GENERATE NODES NON RANDOMIZED VERSION
 
 // Generates all nodes and assigns their initial positions.
 //
@@ -40,41 +65,73 @@ void MapGenerator::GenerateNodeCounts()
 // - An initial node type (ENEMY), which will be changed later.
 //
 // Node positions are currently manually specified using fixedColumns.
+//void MapGenerator::GenerateNodes()
+//{
+//    map.clear();
+//    nextNodeId = 1;
+//
+//    // Each inner vector represents the column positions of nodes in a row.
+//    vector<vector<int>> fixedColumns =
+//    {
+//        {0,1, 3, 7},
+//        {1, 4,5, 6},
+//        {0, 2, 5, 7},
+//        {1, 3, 5, 7},
+//        {0, 2, 4, 6},
+//        {1, 3, 5, 7},
+//        {0, 2, 4,5, 6},
+//        {1, 3, 5, 7},
+//        {0, 2, 5, 7},
+//        {1, 3, 5, 7},
+//        {0, 3, 6},
+//        {1, 4, 7}
+//    };
+//
+//    // Generate nodes row by row.
+//    for (int i = 0; i < rows; i++)
+//    {
+//        map.push_back(vector<Node>());
+//
+//        for (int j = 0; j < fixedColumns[i].size(); j++)
+//        {
+//            Node node(nextNodeId++, i, fixedColumns[i][j], NodeType::ENEMY);
+//            map[i].push_back(node);
+//        }
+//    }
+//}
+
+
+// RANDOMIZED
 void MapGenerator::GenerateNodes()
 {
-    map.clear();
+	
+	map.clear();
     nextNodeId = 1;
 
-    // Each inner vector represents the column positions of nodes in a row.
-    vector<vector<int>> fixedColumns =
-    {
-        {0,1, 3, 7},
-        {1, 4,5, 6},
-        {0, 2, 5, 7},
-        {1, 3, 5, 7},
-        {0, 2, 4, 6},
-        {1, 3, 5, 7},
-        {0, 2, 4,5, 6},
-        {1, 3, 5, 7},
-        {0, 2, 5, 7},
-        {1, 3, 5, 7},
-        {0, 3, 6},
-        {1, 4, 7}
-    };
+	mt19937 gen(std::random_device{}());
+   
+	for (int i = 0; i < rows; i++)
+	{
+		int count = nodeCounts[i];
 
-    // Generate nodes row by row.
-    for (int i = 0; i < rows; i++)
-    {
-        map.push_back(vector<Node>());
+		vector<int> columnIndices(cols);
+		for (int j = 0; j < cols; j++)
+		{
+			columnIndices[j] = j;
+		}
 
-        for (int j = 0; j < fixedColumns[i].size(); j++)
-        {
-            Node node(nextNodeId++, i, fixedColumns[i][j], NodeType::ENEMY);
-            map[i].push_back(node);
-        }
-    }
+		shuffle(columnIndices.begin(), columnIndices.end(), gen);
+		map.push_back(vector<Node>());
+
+		for (int j = 0; j < count; j++)
+		{
+			int colIndex = columnIndices[j];
+			Node node(nextNodeId++, i, colIndex, NodeType::ENEMY);
+			map[i].push_back(node);
+		}
+	}
+
 }
-
 
 // Assigns a node type to every generated node.
 //
@@ -414,6 +471,8 @@ void MapGenerator::GenerateMap()
 // 2. Connected nodes do not violate the restricted consecutive-type rule.
 // 3. Connections do not exceed the maximum column distance.
 // 4. Every node in the first row can reach at least one node in the last row.
+
+//DO NOT MIND THIS
 bool MapGenerator::ValidateMap()
 {
     // Prevent accessing invalid rows in an empty map.

@@ -144,6 +144,7 @@
     <ClCompile Include="Node.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="dump.h" />
     <ClInclude Include="MapGenerator.h" />
     <ClInclude Include="Node.h" />
     <ClInclude Include="NodeType.h" />
