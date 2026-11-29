@@ -4,17 +4,19 @@
 #include <iostream>
 #include "Node.h"
 #include "MapGenerator.h"
+#include "PathFinderDFS.h"
 
 int main()
 {
     MapGenerator generator(12, 8);
-
     generator.GenerateMap();
 
+    PathFinderDFS solver(generator.getMap());
+    solver.solve();
+    solver.printResults();
 
     return 0;
 }
-
 
 // Run program: Ctrl + F5 or Debug > Start Without Debugging menu
 // Debug program: F5 or Debug > Start Debugging menu

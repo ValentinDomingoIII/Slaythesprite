@@ -22,7 +22,10 @@ public:
 
 	void PrintMap();
 	void PrintAdjacencyList();	
-
+	void PrintAdjacencyMatrix();
+	
+	//a getter so the path finder can read the generated map
+	const std::vector<std::vector<Node>>& getMap() const;
 
 };
 
