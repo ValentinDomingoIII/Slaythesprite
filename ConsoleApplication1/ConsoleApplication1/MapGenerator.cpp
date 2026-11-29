@@ -665,3 +665,8 @@ void MapGenerator::PrintAdjacencyMatrix(){
         cout<<endl;
     }
 }
+
+const std::vector<std::vector<Node>>& MapGenerator::getMap() const
+{
+    return map;
+}
