@@ -6,8 +6,6 @@
 #include <utility>
 #include <algorithm>
 #include <cstdlib>
-#include <iomanip>
-#include <string>
 
 using namespace std;
 
@@ -19,20 +17,7 @@ MapGenerator::MapGenerator(int row, int col)
     nextNodeId = 1;
 }
 
-//NON RANDOMIZED NODE COUNT GENERATION  
-// Generates the number of nodes that will exist in each row.
-// Currently uses fixed node counts instead of random values.
-//void MapGenerator::GenerateNodeCounts()
-//{
-//    nodeCounts = {
-//        3, 3, 4, 4, 4, 4,
-//        4, 4, 4, 4, 3, 3
-//    };
-//}
-
-
-
-// RANDOMIZED VERSION OF GenerateNodes() 
+// RANDOMIZED VERSION OF GenerateNodeCounts() 
 void MapGenerator::GenerateNodeCounts()
 {
 	nodeCounts.clear();
@@ -52,53 +37,6 @@ void MapGenerator::GenerateNodeCounts()
 	nodeCounts.push_back(distrib(gen));
 	
 }
-
-
-//GENERATE NODES NON RANDOMIZED VERSION
-
-// Generates all nodes and assigns their initial positions.
-//
-// Each node receives:
-// - A unique ID.
-// - A row position.
-// - A column position.
-// - An initial node type (ENEMY), which will be changed later.
-//
-// Node positions are currently manually specified using fixedColumns.
-//void MapGenerator::GenerateNodes()
-//{
-//    map.clear();
-//    nextNodeId = 1;
-//
-//    // Each inner vector represents the column positions of nodes in a row.
-//    vector<vector<int>> fixedColumns =
-//    {
-//        {0,1, 3, 7},
-//        {1, 4,5, 6},
-//        {0, 2, 5, 7},
-//        {1, 3, 5, 7},
-//        {0, 2, 4, 6},
-//        {1, 3, 5, 7},
-//        {0, 2, 4,5, 6},
-//        {1, 3, 5, 7},
-//        {0, 2, 5, 7},
-//        {1, 3, 5, 7},
-//        {0, 3, 6},
-//        {1, 4, 7}
-//    };
-//
-//    // Generate nodes row by row.
-//    for (int i = 0; i < rows; i++)
-//    {
-//        map.push_back(vector<Node>());
-//
-//        for (int j = 0; j < fixedColumns[i].size(); j++)
-//        {
-//            Node node(nextNodeId++, i, fixedColumns[i][j], NodeType::ENEMY);
-//            map[i].push_back(node);
-//        }
-//    }
-//}
 
 
 // RANDOMIZED
@@ -133,23 +71,6 @@ void MapGenerator::GenerateNodes()
 
 }
 
-// Assigns a node type to every generated node.
-//
-// The map is traversed backward so that the types of connected
-// nodes in the next row are already known.
-//
-// First row: Always ENEMY.
-// Last row: Always REST.
-//
-// Intermediate rows use weighted random selection:
-// ENEMY = 40%
-// MYSTERY = 25%
-// TREASURE = 15%
-// REST = 15%
-// MERCHANT = 5%
-//
-// TREASURE, REST, and MERCHANT cannot connect to another
-// node of the same type in the next row.
 void MapGenerator::AssignNodeTypes()
 {
     random_device randomType;
@@ -263,16 +184,6 @@ void MapGenerator::AssignNodeTypes()
 }
 
 
-// Generates connections between nodes in consecutive rows.
-//
-// Connections are directed: a node can only connect to nodes
-// in the row immediately below it.
-//
-// Rules:
-// - Nodes can only connect to the next row.
-// - Maximum column distance is 2.
-// - Connections must not intersect.
-// - Each accepted connection is stored using node IDs.
 void MapGenerator::GenerateConnections()
 {
     // Stores every possible connection that satisfies the column-distance rule.
@@ -396,13 +307,6 @@ void MapGenerator::GenerateConnections()
 }
 
 
-// Prints the generated map in a row-by-row format.
-//
-// Each node displays:
-// - Its unique ID.
-// - Its column position.
-// - Its assigned node type.
-// - The IDs of the nodes it connects to.
 void MapGenerator::PrintMap()
 {
     for (int i = 0; i < map.size(); i++)
@@ -436,14 +340,6 @@ void MapGenerator::PrintMap()
 }
 
 
-// Controls the order of operations for generating the map.
-//
-// 1. Generate node counts.
-// 2. Generate node positions and IDs.
-// 3. Generate connections.
-// 4. Assign node types.
-// 5. Validate the generated map.
-// 6. Print the map and adjacency list.
 void MapGenerator::GenerateMap()
 {
     bool isValid = false;
@@ -463,6 +359,7 @@ void MapGenerator::GenerateMap()
             cout << "Map is valid!" << endl;
             PrintMap();
             PrintAdjacencyList();
+            PrintAdjacencyMatrix();
         }
         else
         {
@@ -473,15 +370,6 @@ void MapGenerator::GenerateMap()
     }
 }
 
-// Validates the generated map against the current map rules.
-//
-// Currently checks:
-// 1. The map and its first and last rows are not empty.
-// 2. Connected nodes do not violate the restricted consecutive-type rule.
-// 3. Connections do not exceed the maximum column distance.
-// 4. Every node in the first row can reach at least one node in the last row.
-
-//DO NOT MIND THIS
 bool MapGenerator::ValidateMap()
 {
     // Prevent accessing invalid rows in an empty map.
@@ -597,12 +485,6 @@ bool MapGenerator::ValidateMap()
 }
 
 
-// Prints the adjacency list representation of the generated graph.
-//
-// Each node ID is followed by the IDs of all nodes it connects to.
-// Connections contain destination node IDs, not vector indices.
-//
-// This representation can be used by DFS and BFS traversal algorithms.
 void MapGenerator::PrintAdjacencyList()
 {
     cout << "\n========== ADJACENCY LIST ==========\n";
@@ -640,4 +522,33 @@ void MapGenerator::PrintAdjacencyList()
     }
 
     cout << "===================================\n";
+}
+
+void MapGenerator::PrintAdjacencyMatrix(){
+    cout << "\n========== ADJACENCY MATRIX =========="<<endl;
+
+    int totalNodes = nextNodeId - 1;
+    vector <vector<int>> matrix(totalNodes+1, vector<int>(totalNodes +1, 0));
+    
+    for(int i = 0; i < map.size(); i++){
+        for(int j = 0; j < map[i].size(); j++){
+            Node& currentNode = map[i][j];
+            const vector<int>& connections = currentNode.getConnections();
+            for(int k = 0; k < connections.size(); k++){
+                matrix[currentNode.getId()][connections[k]] = 1;
+            }
+            }
+        }
+
+    for(int i = 1; i < matrix.size(); i++){
+        for(int j = 1; j < matrix[i].size(); j++){
+            cout<< matrix[i][j]<<" ";
+        }
+        cout<<endl;
+    }
+}
+
+const std::vector<std::vector<Node>>& MapGenerator::getMap() const
+{
+    return map;
 }
