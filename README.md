@@ -1,8 +1,8 @@
 GDDASGO S20A MC02
 Members:
-- Lance Asumen
-- Valentin Domingo
-- Bogs Ramones
+- Lance Aldrin B. Asumen
+- Valentin C. Domingo III
+- Carlito R. Amador
 
 Program description:
 This project replicates the map traversal mechanics of Slay the Spire (without the deckbuilder aspect). It generates a random 8×12 grid map with nodes of five types (Enemy 40%, Mystery 25%, Treasure 15%, Rest 15%, Merchant 5%). The first row contains only Enemy nodes and the last row contains only Rest nodes. Edges are directed downward, max 2 columns apart, and cannot intersect. The program prints an adjacency list, adjacency matrix, and node type table. It then implements both Depth-First Search (DFS) and Breadth-First Search (BFS) algorithms to find four path types: most treasure nodes, most mystery nodes, safest route (fewest enemies), and most dangerous route (most enemies), with comparative runtimes for each algorithm.
